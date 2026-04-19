@@ -56,6 +56,10 @@ body {
   outline: 2px solid #1c74d9;
 }
 
+.size-grid .is-active {
+  outline: 2px solid #1c74d9;
+}
+
 .canvas-workspace {
   display: grid;
   gap: 12px;
@@ -69,20 +73,40 @@ body {
 }
 
 .canvas-toolbar {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
   gap: 8px;
   margin-bottom: 12px;
 }
 
 .canvas-grid {
-  min-height: 360px;
+  display: grid;
+  width: fit-content;
   border: 2px solid #8f7a55;
-  background-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
   background-color: #ffffff;
+}
+
+.canvas-grid.with-grid {
+  gap: 1px;
+  background-color: rgba(0, 0, 0, 0.1);
+}
+
+.canvas-grid.without-grid {
+  gap: 0;
+}
+
+.canvas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pixel-cell {
+  border-radius: 0;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
 }
 
 .inspector-panel {
@@ -114,6 +138,18 @@ body {
 
 button {
   border: 0;
+  border-radius: 10px;
+  background: #1c74d9;
+  color: #ffffff;
+  font: inherit;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.upload-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 10px;
   background: #1c74d9;
   color: #ffffff;

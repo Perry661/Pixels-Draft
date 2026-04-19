@@ -1,19 +1,59 @@
-export function SidebarControls() {
+type SidebarControlsProps = {
+  promptText: string
+  selectedSize: number
+  onPromptChange: (value: string) => void
+  onSizeSelect: (size: number) => void
+  onGenerate: () => void
+  onUploadImage: (file: File | null) => void
+}
+
+const presetSizes = [16, 32, 48, 64, 128]
+
+export function SidebarControls({
+  promptText,
+  selectedSize,
+  onPromptChange,
+  onSizeSelect,
+  onGenerate,
+  onUploadImage,
+}: SidebarControlsProps) {
   return (
     <section className="panel sidebar-controls" aria-label="起稿控制区">
       <h2>起稿输入</h2>
       <div className="stack">
         <button type="button">文本提示词</button>
-        <button type="button">上传参考图</button>
-        <textarea aria-label="提示词输入" placeholder="例如：蓝色小机器人头像" rows={4} />
+        <label className="upload-label">
+          上传参考图
+          <input
+            hidden
+            type="file"
+            accept="image/*"
+            aria-label="上传参考图"
+            onChange={(event) => onUploadImage(event.target.files?.[0] ?? null)}
+          />
+        </label>
+        <textarea
+          aria-label="提示词输入"
+          placeholder="例如：蓝色小机器人头像"
+          rows={4}
+          value={promptText}
+          onChange={(event) => onPromptChange(event.target.value)}
+        />
         <div className="size-grid" aria-label="尺寸选择">
-          <button type="button">16x16</button>
-          <button type="button">32x32</button>
-          <button type="button">48x48</button>
-          <button type="button">64x64</button>
-          <button type="button">128x128</button>
+          {presetSizes.map((size) => (
+            <button
+              key={size}
+              type="button"
+              className={selectedSize === size ? 'is-active' : undefined}
+              onClick={() => onSizeSelect(size)}
+            >
+              {size}x{size}
+            </button>
+          ))}
         </div>
-        <button type="button">生成草稿</button>
+        <button type="button" onClick={onGenerate}>
+          生成草稿
+        </button>
       </div>
     </section>
   )
