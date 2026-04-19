@@ -1,6 +1,7 @@
 type SidebarControlsProps = {
   promptText: string
   selectedSize: number
+  isGenerating: boolean
   onPromptChange: (value: string) => void
   onSizeSelect: (size: number) => void
   onGenerate: () => void
@@ -12,6 +13,7 @@ const presetSizes = [16, 32, 48, 64, 128]
 export function SidebarControls({
   promptText,
   selectedSize,
+  isGenerating,
   onPromptChange,
   onSizeSelect,
   onGenerate,
@@ -51,8 +53,8 @@ export function SidebarControls({
             </button>
           ))}
         </div>
-        <button type="button" onClick={onGenerate}>
-          生成草稿
+        <button type="button" disabled={isGenerating} onClick={onGenerate}>
+          {isGenerating ? '生成中...' : '生成草稿'}
         </button>
       </div>
     </section>

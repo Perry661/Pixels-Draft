@@ -76,3 +76,28 @@ export function readImageFileToImageData(file: File, width: number, height: numb
     reader.readAsDataURL(file)
   })
 }
+
+export function readImageSourceToImageData(source: string, width: number, height: number): Promise<ImageData> {
+  return new Promise((resolve, reject) => {
+    const image = new Image()
+
+    image.onerror = () => reject(new Error('图片加载失败'))
+    image.onload = () => {
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const context = canvas.getContext('2d')
+
+      if (!context) {
+        reject(new Error('Canvas 2D context unavailable'))
+        return
+      }
+
+      context.imageSmoothingEnabled = false
+      context.drawImage(image, 0, 0, width, height)
+      resolve(context.getImageData(0, 0, width, height))
+    }
+
+    image.src = source
+  })
+}

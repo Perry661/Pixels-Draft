@@ -6,6 +6,7 @@ import { RestoreDraftDialog } from './components/RestoreDraftDialog'
 import { SidebarControls } from './components/SidebarControls'
 import { Toolbar } from './components/Toolbar'
 import { useDraftEditor } from './hooks/useDraftEditor'
+import { generateCloudflareDraft, generateCloudflareReferenceDraft } from './lib/cloudflare-generator'
 import { draftToPngDataUrl } from './lib/export'
 import { imageDataToDraft, readImageFileToImageData } from './lib/pixelate'
 import { generatePromptDraft } from './lib/prompt-generator'
@@ -18,6 +19,7 @@ export default function App() {
   const [selectedSize, setSelectedSize] = useState(32)
   const [zoom, setZoom] = useState(16)
   const [showGrid, setShowGrid] = useState(true)
+  const [isGenerating, setIsGenerating] = useState(false)
   const [saveStatus, setSaveStatus] = useState('未保存修改')
   const [pendingRestore, setPendingRestore] = useState<DraftDocument | null>(null)
 
@@ -53,10 +55,30 @@ export default function App() {
     link.click()
   }
 
-  const handleGenerate = () => {
-    const nextDraft = generatePromptDraft(promptText.trim() || '蓝色小机器人头像', selectedSize, selectedSize)
-    editor.replaceDraft(nextDraft)
-    setSaveStatus('未保存修改')
+  const handleGenerate = async () => {
+    const normalizedPrompt = promptText.trim() || '蓝色小机器人头像'
+    setIsGenerating(true)
+    setSaveStatus('生成中')
+
+    try {
+      const cloudflareDraft = await generateCloudflareDraft(normalizedPrompt, selectedSize, selectedSize)
+
+      if (cloudflareDraft) {
+        editor.replaceDraft(cloudflareDraft)
+        setSaveStatus('Cloudflare 草稿已生成')
+        return
+      }
+
+      const fallbackDraft = generatePromptDraft(normalizedPrompt, selectedSize, selectedSize)
+      editor.replaceDraft(fallbackDraft)
+      setSaveStatus('已使用本地规则生成')
+    } catch {
+      const fallbackDraft = generatePromptDraft(normalizedPrompt, selectedSize, selectedSize)
+      editor.replaceDraft(fallbackDraft)
+      setSaveStatus('Cloudflare 生成失败，已回退本地草稿')
+    } finally {
+      setIsGenerating(false)
+    }
   }
 
   const handleUploadImage = async (file: File | null) => {
@@ -70,11 +92,28 @@ export default function App() {
     }
 
     try {
+      setIsGenerating(true)
+      setSaveStatus('生成中')
+
+      try {
+        const cloudflareDraft = await generateCloudflareReferenceDraft(file, promptText.trim(), selectedSize, selectedSize)
+
+        if (cloudflareDraft) {
+          editor.replaceDraft(cloudflareDraft)
+          setSaveStatus('Cloudflare 参考图草稿已生成')
+          return
+        }
+      } catch {
+        // Fall back to local pixelation when the Cloudflare path fails.
+      }
+
       const imageData = await readImageFileToImageData(file, selectedSize, selectedSize)
       editor.replaceDraft(imageDataToDraft(imageData))
-      setSaveStatus('未保存修改')
+      setSaveStatus('参考图已转为本地像素草稿')
     } catch {
       setSaveStatus('参考图导入失败')
+    } finally {
+      setIsGenerating(false)
     }
   }
 
@@ -113,6 +152,7 @@ export default function App() {
       <RestoreDraftDialog open={Boolean(pendingRestore)} onRestore={handleRestore} onDismiss={() => setPendingRestore(null)} />
       <section className="workspace">
         <SidebarControls
+          isGenerating={isGenerating}
           promptText={promptText}
           selectedSize={selectedSize}
           onPromptChange={setPromptText}
