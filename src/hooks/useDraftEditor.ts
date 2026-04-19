@@ -38,6 +38,7 @@ export function useDraftEditor() {
     tool,
     setTool,
     setColor,
+    replaceDraft: (draft: DraftDocument) => setHistory(createHistoryState(draft)),
     undo: () => setHistory((current) => undoHistory(current)),
     redo: () => setHistory((current) => redoHistory(current)),
     applyPaint: (x: number, y: number) => commit(paintPixel(history.present, x, y, colorRef.current)),
