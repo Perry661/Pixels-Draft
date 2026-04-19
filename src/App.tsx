@@ -1,10 +1,24 @@
+import { AppHeader } from './components/AppHeader'
+import { InspectorPanel } from './components/InspectorPanel'
+import { PixelCanvas } from './components/PixelCanvas'
+import { SidebarControls } from './components/SidebarControls'
+import { Toolbar } from './components/Toolbar'
+import { useDraftEditor } from './hooks/useDraftEditor'
+
 export default function App() {
+  const editor = useDraftEditor()
+
   return (
-    <main>
-      <header>
-        <h1>像素草稿工具</h1>
-        <p>快速起稿，直接修改，自动保存</p>
-      </header>
+    <main className="app-shell">
+      <AppHeader />
+      <section className="workspace">
+        <SidebarControls />
+        <section className="panel canvas-workspace">
+          <Toolbar tool={editor.tool} onSelectTool={editor.setTool} onUndo={editor.undo} onRedo={editor.redo} />
+          <PixelCanvas draft={editor.draft} tool={editor.tool} />
+        </section>
+        <InspectorPanel activeColor={editor.draft.activeColor} />
+      </section>
     </main>
   )
 }

@@ -4,11 +4,12 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import App from './App'
 
-describe('App', () => {
-  it('renders the product title and subtitle', () => {
+describe('App workspace', () => {
+  it('renders the generator controls, toolbar, and export action', () => {
     render(<App />)
 
-    expect(screen.getByRole('heading', { name: '像素草稿工具' })).toBeInTheDocument()
-    expect(screen.getByText('快速起稿，直接修改，自动保存')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '生成草稿' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '画笔' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '导出 PNG' })).toBeInTheDocument()
   })
 })
