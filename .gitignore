@@ -119,6 +119,9 @@ dist
 # Firebase cache directory
 .firebase/
 
+# Local brainstorming/mockup artifacts
+.superpowers/
+
 # TernJS port file
 .tern-port
 
