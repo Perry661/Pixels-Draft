@@ -27,4 +27,58 @@ describe('prompt generator', () => {
     expect(draft.pixels.flat().some((pixel) => pixel !== 'transparent')).toBe(true)
     expect(filled).toBeGreaterThanOrEqual(10)
   })
+
+  it('adds extra draft detail at larger sizes instead of only scaling the same chest shape', () => {
+    const smallDraft = generatePromptDraft('宝箱', 16, 16)
+    const largeDraft = generatePromptDraft('宝箱', 48, 48)
+    const smallColors = new Set(smallDraft.pixels.flat().filter((pixel) => pixel !== 'transparent'))
+    const largeColors = new Set(largeDraft.pixels.flat().filter((pixel) => pixel !== 'transparent'))
+    const smallTopRowFilled = smallDraft.pixels.find((row) => row.some((pixel) => pixel !== 'transparent'))?.filter((pixel) => pixel !== 'transparent').length ?? 0
+    const largeTopRowFilled = largeDraft.pixels.find((row) => row.some((pixel) => pixel !== 'transparent'))?.filter((pixel) => pixel !== 'transparent').length ?? 0
+
+    expect(smallColors.size).toBeGreaterThan(1)
+    expect(largeColors.size).toBeGreaterThan(1)
+    expect(largeColors.size).toBeGreaterThanOrEqual(smallColors.size)
+    expect(largeTopRowFilled).toBeGreaterThan(smallTopRowFilled * 3)
+  })
+
+  it('uses richer structure for large robot drafts', () => {
+    const smallDraft = generatePromptDraft('蓝色小机器人头像', 16, 16)
+    const largeDraft = generatePromptDraft('蓝色小机器人头像', 48, 48)
+    const smallColored = smallDraft.pixels.flat().filter((pixel) => pixel !== 'transparent')
+    const largeColored = largeDraft.pixels.flat().filter((pixel) => pixel !== 'transparent')
+
+    expect(new Set(largeColored).size).toBeGreaterThanOrEqual(new Set(smallColored).size)
+    expect(largeColored.length).toBeGreaterThan(smallColored.length * 5)
+  })
+
+  it('uses richer structure for large bird drafts', () => {
+    const smallDraft = generatePromptDraft('金色飞鸟', 16, 16)
+    const largeDraft = generatePromptDraft('金色飞鸟', 48, 48)
+    const smallColored = smallDraft.pixels.flat().filter((pixel) => pixel !== 'transparent')
+    const largeColored = largeDraft.pixels.flat().filter((pixel) => pixel !== 'transparent')
+
+    expect(new Set(largeColored).size).toBeGreaterThanOrEqual(new Set(smallColored).size)
+    expect(largeColored.length).toBeGreaterThan(smallColored.length * 5)
+  })
+
+  it('uses richer structure for large mage drafts', () => {
+    const smallDraft = generatePromptDraft('红色法师', 16, 16)
+    const largeDraft = generatePromptDraft('红色法师', 48, 48)
+    const smallColored = smallDraft.pixels.flat().filter((pixel) => pixel !== 'transparent')
+    const largeColored = largeDraft.pixels.flat().filter((pixel) => pixel !== 'transparent')
+
+    expect(new Set(largeColored).size).toBeGreaterThanOrEqual(new Set(smallColored).size)
+    expect(largeColored.length).toBeGreaterThan(smallColored.length * 5)
+  })
+
+  it('uses richer structure for large fallback drafts', () => {
+    const smallDraft = generatePromptDraft('奇怪的发光图腾', 16, 16)
+    const largeDraft = generatePromptDraft('奇怪的发光图腾', 48, 48)
+    const smallColored = smallDraft.pixels.flat().filter((pixel) => pixel !== 'transparent')
+    const largeColored = largeDraft.pixels.flat().filter((pixel) => pixel !== 'transparent')
+
+    expect(new Set(largeColored).size).toBeGreaterThanOrEqual(new Set(smallColored).size)
+    expect(largeColored.length).toBeGreaterThan(smallColored.length * 5)
+  })
 })
